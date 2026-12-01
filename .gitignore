@@ -1,3 +1,15 @@
 uzbekistan*.osm.pbf
 uz_roads.*
 __pycache__/
+# Xarita plitkalari (tiles.yml) — vaqtinchalik fayllar
+planetiler.jar
+data/
+uz.pmtiles
+maki.tgz
+package/
+sprite*.png
+sprite*.json
+style.json
+fonts.zip
+fonts_all/
+glyphs/

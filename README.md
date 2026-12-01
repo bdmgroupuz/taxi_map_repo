@@ -15,6 +15,34 @@ Ilova ikkita faylni oladi:
 Repozitoriy ochiq bo'lishi shart: telefonlar faylni parolsiz yuklab oladi. Bu yerda faqat xarita
 skripti turadi — ilova kodi va kalitlar bu repozitoriyga qo'yilmaydi.
 
+## Xarita plitkalari (MapLibre)
+
+`.github/workflows/tiles.yml` ilovadagi xaritani (Google o'rniga, MapLibre) yasaydi va Releases'ning
+`tiles` tegiga joylaydi:
+
+- `uz.pmtiles` — O'zbekiston vektor plitkalari (Planetiler, OpenMapTiles sxemasi): yo'llar, binolar,
+  suv, parklar, ko'cha nomlari, uy raqamlari va POI'lar (kafe, bank, apteka...). Ilova faylni
+  HTTP Range bilan qismlab o'qiydi — butunlay yuklanmaydi.
+- `sprite.png/.json`, `sprite@2x.png/.json` — POI ikonkalari (`build_sprites.py`, Maki — CC0)
+- `style.json` — xarita uslubi (`style/tulpor-dark.json` dan, manzillar qo'yilgan)
+
+Yozuvlar uchun shriftlar (Noto Sans, OFL) `glyphs` branchida turadi — workflow birinchi ishga
+tushganda uni o'zi yaratadi.
+
+Ilova uslubni shu manzildan oladi:
+`https://github.com/bdmgroupuz/taxi_map_repo/releases/download/tiles/style.json`
+
+Ikonkalarni kompyuterda ko'rish:
+
+```bash
+pip install cairosvg pillow
+curl -L -o maki.tgz https://registry.npmjs.org/@mapbox/maki/-/maki-8.2.0.tgz && tar -xzf maki.tgz
+python build_sprites.py package/icons sprite
+```
+
+Xaritada markerlar yetishmasa — ularni OpenStreetMap'ning o'ziga qo'shing (openstreetmap.org);
+keyingi haftalik yig'ishda ilova xaritasida paydo bo'ladi.
+
 ## Qo'lda ishga tushirish
 
 GitHub'da: **Actions → Yo'llar xaritasi → Run workflow**.
@@ -33,4 +61,4 @@ Fayl formati `build_road_graph.py` va ilovadagi `service/routing/RoadGraphIO.kt`
 bo'lishi shart (`VERSION` / `FORMAT_VERSION`). Formatni o'zgartirsangiz versiyani oshiring —
 eski ilovalar yangi faylni rad etib, eski xaritasida ishlayveradi.
 
-Ma'lumot manbai: © OpenStreetMap contributors, ODbL litsenziyasi.
+Ma'lumot manbai: © OpenStreetMap contributors, ODbL litsenziyasi. Ikonkalar: Maki (CC0). Shriftlar: Noto Sans (OFL).

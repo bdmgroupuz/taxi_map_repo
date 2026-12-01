@@ -1,0 +1,108 @@
+name: Xarita plitkalari
+
+# Haydovchi ilovasi xaritasi (MapLibre): O'zbekiston vektor plitkalari (uz.pmtiles), POI ikonkalari
+# (sprite) va uslub (style.json). Har yakshanba yo'llar grafidan keyin (Toshkent 03:00) va qo'lda.
+on:
+  schedule:
+    - cron: "0 22 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PLANETILER_VERSION: "0.9.0"
+  MAKI_VERSION: "8.2.0"
+  BASE_URL: https://github.com/${{ github.repository }}/releases/download/tiles
+  # Shriftlar (Noto Sans, OFL) alohida `glyphs` branchida — uslub {fontstack}/{range}.pbf yo'lini talab
+  # qiladi, Releases esa papka bermaydi. Branch bo'lmasa, quyidagi qadam uni bir marta yaratadi.
+  GLYPHS_URL: https://raw.githubusercontent.com/${{ github.repository }}/glyphs
+  FONTS_VERSION: "v2.0"
+
+jobs:
+  tiles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Vositalar
+        run: |
+          curl -fL --retry 5 -o planetiler.jar \
+            https://github.com/onthegomap/planetiler/releases/download/v${PLANETILER_VERSION}/planetiler.jar
+          curl -fL --retry 5 -o maki.tgz https://registry.npmjs.org/@mapbox/maki/-/maki-${MAKI_VERSION}.tgz
+          tar -xzf maki.tgz
+          sudo apt-get update -qq && sudo apt-get install -y -qq libcairo2
+          pip install cairosvg pillow
+
+      - name: Shriftlar (bir marta)
+        run: |
+          if git ls-remote --exit-code --heads origin glyphs >/dev/null; then
+            echo "glyphs branchi bor"
+            exit 0
+          fi
+          curl -fL --retry 5 -o fonts.zip https://github.com/openmaptiles/fonts/releases/download/${FONTS_VERSION}/${FONTS_VERSION}.zip
+          unzip -q fonts.zip -d fonts_all
+          mkdir -p glyphs
+          for f in "Noto Sans Regular" "Noto Sans Bold"; do
+            src=$(find fonts_all -type d -name "$f" | head -1)
+            test -n "$src" || { echo "Shrift topilmadi: $f"; exit 1; }
+            cp -r "$src" "glyphs/$f"
+          done
+          ls glyphs/*/0-255.pbf
+          cat > glyphs/README.md <<'MD'
+          Xarita yozuvlari uchun shriftlar (MapLibre glyph PBF): Noto Sans, SIL Open Font License 1.1.
+          Manba: https://github.com/openmaptiles/fonts — tiles.yml workflow'i yaratgan.
+          MD
+          cd glyphs
+          git init -q -b glyphs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Xarita shriftlari: Noto Sans (OFL)"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" glyphs
+
+      - name: OpenStreetMap — O'zbekiston
+        run: curl -fL --retry 5 --retry-delay 30 -o uzbekistan.osm.pbf https://download.geofabrik.de/asia/uzbekistan-latest.osm.pbf
+
+      - name: Plitkalar (Planetiler, OpenMapTiles sxemasi)
+        # --download: suv/chegara uchun yordamchi ma'lumotlar (Natural Earth, water polygons)
+        run: |
+          java -Xmx6g -jar planetiler.jar \
+            --osm-path=uzbekistan.osm.pbf \
+            --download \
+            --languages=uz,ru,kaa,en \
+            --output=uz.pmtiles \
+            --force
+
+      - name: Ikonkalar (Maki → sprite)
+        run: python build_sprites.py package/icons sprite
+
+      - name: Uslub
+        run: |
+          sed -e "s#__BASE__#${BASE_URL}#g" -e "s#__GLYPHS__#${GLYPHS_URL}#g" style/tulpor-dark.json > style.json
+          python -c "import json; json.load(open('style.json'))"
+
+      - name: Tekshiruv
+        # Manba buzuq kelsa yarim xaritani telefonlarga tarqatmaslik uchun
+        run: |
+          size=$(stat -c%s uz.pmtiles)
+          echo "uz.pmtiles: $size bayt"
+          test "$size" -gt 20000000 || { echo "Plitkalar juda kichik — joylanmadi"; exit 1; }
+
+      - name: Releases'ga joylash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Avval plitkalar va ikonkalar, oxirida uslub — ilova style.json orqali qolganlarini oladi
+        run: |
+          gh release view tiles >/dev/null 2>&1 || gh release create tiles --title "O'zbekiston xaritasi (plitkalar)" \
+            --notes "Haydovchi ilovasi xaritasi: vektor plitkalar (PMTiles), POI ikonkalari va uslub. Har hafta yangilanadi. Ma'lumot: © OpenStreetMap contributors (ODbL). Ikonkalar: Maki (CC0). Shriftlar: Noto Sans (OFL)."
+          gh release upload tiles uz.pmtiles sprite.png sprite.json sprite@2x.png sprite@2x.json --clobber
+          gh release upload tiles style.json --clobber
