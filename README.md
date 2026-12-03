@@ -24,13 +24,17 @@ skripti turadi — ilova kodi va kalitlar bu repozitoriyga qo'yilmaydi.
   suv, parklar, ko'cha nomlari, uy raqamlari va POI'lar (kafe, bank, apteka...). Ilova faylni
   HTTP Range bilan qismlab o'qiydi — butunlay yuklanmaydi.
 - `sprite.png/.json`, `sprite@2x.png/.json` — POI ikonkalari (`build_sprites.py`, Maki — CC0)
-- `style.json` — xarita uslubi (`style/tulpor-dark.json` dan, manzillar qo'yilgan)
+- `style.json` — tungi uslub (`style/tulpor-dark.json` dan, manzillar qo'yilgan)
+- `style-light.json` — kunduzgi uslub (`style/tulpor-light.json` dan). Qatlamlar tungi bilan bir xil,
+  faqat ranglar yorug'; oq ko'chalar fonda ajralib turishi uchun `*-casing` chegara chiziqlari qo'shilgan.
+  Bir uslubga qatlam qo'shsangiz yoki filtrni o'zgartirsangiz, ikkinchisiga ham kiriting
 
 Yozuvlar uchun shriftlar (Noto Sans, OFL) `glyphs` branchida turadi — workflow birinchi ishga
 tushganda uni o'zi yaratadi.
 
-Ilova uslubni shu manzildan oladi:
-`https://github.com/bdmgroupuz/taxi_map_repo/releases/download/tiles/style.json`
+Ilova uslubni shu manzillardan oladi:
+- tungi: `https://github.com/bdmgroupuz/taxi_map_repo/releases/download/tiles/style.json`
+- kunduzgi: `https://github.com/bdmgroupuz/taxi_map_repo/releases/download/tiles/style-light.json`
 
 Ikonkalarni kompyuterda ko'rish:
 

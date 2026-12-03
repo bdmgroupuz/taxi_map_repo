@@ -1,7 +1,8 @@
 name: Xarita plitkalari
 
 # Haydovchi ilovasi xaritasi (MapLibre): O'zbekiston vektor plitkalari (uz.pmtiles), POI ikonkalari
-# (sprite) va uslub (style.json). Har yakshanba yo'llar grafidan keyin (Toshkent 03:00) va qo'lda.
+# (sprite) va uslublar (style.json — tungi, style-light.json — kunduzgi). Har yakshanba yo'llar
+# grafidan keyin (Toshkent 03:00) va qo'lda.
 on:
   schedule:
     - cron: "0 22 * * 0"
@@ -86,9 +87,11 @@ jobs:
         run: python build_sprites.py package/icons sprite
 
       - name: Uslub
+        # style.json — tungi (eski ilovalar shu nomni oladi), style-light.json — kunduzgi
         run: |
           sed -e "s#__BASE__#${BASE_URL}#g" -e "s#__GLYPHS__#${GLYPHS_URL}#g" style/tulpor-dark.json > style.json
-          python -c "import json; json.load(open('style.json'))"
+          sed -e "s#__BASE__#${BASE_URL}#g" -e "s#__GLYPHS__#${GLYPHS_URL}#g" style/tulpor-light.json > style-light.json
+          python -c "import json; [json.load(open(f)) for f in ('style.json', 'style-light.json')]"
 
       - name: Tekshiruv
         # Manba buzuq kelsa yarim xaritani telefonlarga tarqatmaslik uchun
@@ -105,4 +108,4 @@ jobs:
           gh release view tiles >/dev/null 2>&1 || gh release create tiles --title "O'zbekiston xaritasi (plitkalar)" \
             --notes "Haydovchi ilovasi xaritasi: vektor plitkalar (PMTiles), POI ikonkalari va uslub. Har hafta yangilanadi. Ma'lumot: © OpenStreetMap contributors (ODbL). Ikonkalar: Maki (CC0). Shriftlar: Noto Sans (OFL)."
           gh release upload tiles uz.pmtiles sprite.png sprite.json sprite@2x.png sprite@2x.json --clobber
-          gh release upload tiles style.json --clobber
+          gh release upload tiles style.json style-light.json --clobber

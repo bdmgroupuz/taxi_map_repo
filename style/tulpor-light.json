@@ -1,0 +1,117 @@
+{
+  "version": 8,
+  "name": "Tulpor light",
+  "metadata": {
+    "about": "Tulpor Taxi xaritasi, kunduzgi rejim (tulpor-dark.json bilan bir xil qatlamlar, yorug' ranglar; yorug' fonda oq ko'chalar ko'rinishi uchun chegara chiziqlari qo'shilgan). Ma'lumot: (c) OpenStreetMap contributors (ODbL). Plitkalar: Planetiler, OpenMapTiles sxemasi. Ikonkalar: Maki (CC0). __BASE__ va __GLYPHS__ workflow'da almashtiriladi."
+  },
+  "sources": {
+    "openmaptiles": {
+      "type": "vector",
+      "url": "pmtiles://__BASE__/uz.pmtiles",
+      "attribution": "© OpenStreetMap contributors"
+    }
+  },
+  "sprite": "__BASE__/sprite",
+  "glyphs": "__GLYPHS__/{fontstack}/{range}.pbf",
+  "layers": [
+    { "id": "background", "type": "background", "paint": { "background-color": "#f3f6fb" } },
+
+    { "id": "landuse-residential", "type": "fill", "source": "openmaptiles", "source-layer": "landuse",
+      "filter": ["in", ["get", "class"], ["literal", ["residential", "suburb", "neighbourhood"]]],
+      "paint": { "fill-color": "#ebeff6" } },
+    { "id": "landcover-green", "type": "fill", "source": "openmaptiles", "source-layer": "landcover",
+      "filter": ["in", ["get", "class"], ["literal", ["grass", "wood", "farmland"]]],
+      "paint": { "fill-color": "#dcefe2", "fill-opacity": 0.8 } },
+    { "id": "park", "type": "fill", "source": "openmaptiles", "source-layer": "park",
+      "paint": { "fill-color": "#d3ebd9" } },
+    { "id": "water", "type": "fill", "source": "openmaptiles", "source-layer": "water",
+      "paint": { "fill-color": "#c4dcf2" } },
+    { "id": "waterway", "type": "line", "source": "openmaptiles", "source-layer": "waterway",
+      "paint": { "line-color": "#aecbe8", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.5, 16, 3] } },
+
+    { "id": "road-minor-casing", "type": "line", "source": "openmaptiles", "source-layer": "transportation",
+      "filter": ["in", ["get", "class"], ["literal", ["minor", "service", "track"]]],
+      "minzoom": 13,
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#d5dde8", "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 13, 1.6, 18, 13] } },
+    { "id": "road-tertiary-casing", "type": "line", "source": "openmaptiles", "source-layer": "transportation",
+      "filter": ["in", ["get", "class"], ["literal", ["tertiary", "secondary"]]],
+      "minzoom": 11,
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#c9d3e1", "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 11, 1.6, 18, 18] } },
+    { "id": "road-primary-casing", "type": "line", "source": "openmaptiles", "source-layer": "transportation",
+      "filter": ["in", ["get", "class"], ["literal", ["primary", "trunk", "motorway"]]],
+      "minzoom": 8,
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#e3c27a", "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 8, 1.4, 18, 24] } },
+
+    { "id": "road-minor", "type": "line", "source": "openmaptiles", "source-layer": "transportation",
+      "filter": ["in", ["get", "class"], ["literal", ["minor", "service", "track"]]],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#ffffff", "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 12, 0.8, 18, 11] } },
+    { "id": "road-tertiary", "type": "line", "source": "openmaptiles", "source-layer": "transportation",
+      "filter": ["in", ["get", "class"], ["literal", ["tertiary", "secondary"]]],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#ffffff", "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 9, 0.6, 18, 16] } },
+    { "id": "road-primary", "type": "line", "source": "openmaptiles", "source-layer": "transportation",
+      "filter": ["in", ["get", "class"], ["literal", ["primary", "trunk", "motorway"]]],
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": { "line-color": "#ffe8a8", "line-width": ["interpolate", ["exponential", 1.5], ["zoom"], 6, 0.8, 18, 22] } },
+    { "id": "railway", "type": "line", "source": "openmaptiles", "source-layer": "transportation",
+      "filter": ["==", ["get", "class"], "rail"],
+      "paint": { "line-color": "#a9b4c4", "line-width": 1.2, "line-dasharray": [3, 3] } },
+
+    { "id": "building-3d", "type": "fill-extrusion", "source": "openmaptiles", "source-layer": "building",
+      "minzoom": 14,
+      "paint": {
+        "fill-extrusion-color": "#dde3ec",
+        "fill-extrusion-height": ["coalesce", ["get", "render_height"], 8],
+        "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+        "fill-extrusion-opacity": 0.9
+      } },
+
+    { "id": "road-label", "type": "symbol", "source": "openmaptiles", "source-layer": "transportation_name",
+      "minzoom": 13,
+      "layout": {
+        "symbol-placement": "line",
+        "text-field": ["coalesce", ["get", "name:uz"], ["get", "name"]],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10, 18, 14]
+      },
+      "paint": { "text-color": "#50667c", "text-halo-color": "#ffffff", "text-halo-width": 1.2 } },
+
+    { "id": "housenumber", "type": "symbol", "source": "openmaptiles", "source-layer": "housenumber",
+      "minzoom": 16,
+      "layout": { "text-field": ["get", "housenumber"], "text-font": ["Noto Sans Regular"], "text-size": 10 },
+      "paint": { "text-color": "#7a8a9c", "text-halo-color": "#ffffff", "text-halo-width": 1 } },
+
+    { "id": "poi", "type": "symbol", "source": "openmaptiles", "source-layer": "poi",
+      "minzoom": 14,
+      "filter": ["all",
+        ["has", "name"],
+        ["<=", ["get", "rank"], ["step", ["zoom"], 8, 15, 20, 16, 1000]]],
+      "layout": {
+        "icon-image": ["coalesce", ["image", ["get", "class"]], ["image", "dot"]],
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 14, 0.75, 17, 0.9],
+        "text-field": ["coalesce", ["get", "name:uz"], ["get", "name"]],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 14, 9, 17, 11],
+        "text-variable-anchor": ["top", "bottom", "right", "left"],
+        "text-radial-offset": 1.0,
+        "text-justify": "auto",
+        "text-max-width": 7,
+        "text-optional": false,
+        "symbol-sort-key": ["get", "rank"]
+      },
+      "paint": { "text-color": "#1a3d80", "text-halo-color": "#ffffff", "text-halo-width": 1.2 } },
+
+    { "id": "place-label", "type": "symbol", "source": "openmaptiles", "source-layer": "place",
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:uz"], ["get", "name"]],
+        "text-font": ["Noto Sans Bold"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 6, 11, 14, 16],
+        "symbol-sort-key": ["get", "rank"]
+      },
+      "paint": { "text-color": "#001665", "text-halo-color": "#ffffff", "text-halo-width": 1.5 } }
+  ]
+}
