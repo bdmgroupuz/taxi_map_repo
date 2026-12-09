@@ -14,6 +14,8 @@ permissions:
 env:
   PLANETILER_VERSION: "0.9.0"
   MAKI_VERSION: "8.2.0"
+  # Shahar bo'laklari (internetsiz xarita) uchun: pmtiles extract
+  PMTILES_VERSION: "1.31.2"
   BASE_URL: https://github.com/${{ github.repository }}/releases/download/tiles
   # Shriftlar (Noto Sans, OFL) alohida `glyphs` branchida — uslub {fontstack}/{range}.pbf yo'lini talab
   # qiladi, Releases esa papka bermaydi. Branch bo'lmasa, quyidagi qadam uni bir marta yaratadi.
@@ -41,6 +43,11 @@ jobs:
             https://github.com/onthegomap/planetiler/releases/download/v${PLANETILER_VERSION}/planetiler.jar
           curl -fL --retry 5 -o maki.tgz https://registry.npmjs.org/@mapbox/maki/-/maki-${MAKI_VERSION}.tgz
           tar -xzf maki.tgz
+          mkdir -p pmtiles_cli
+          curl -fL --retry 5 -o pmtiles.tgz \
+            https://github.com/protomaps/go-pmtiles/releases/download/v${PMTILES_VERSION}/go-pmtiles_${PMTILES_VERSION}_Linux_x86_64.tar.gz
+          tar -xzf pmtiles.tgz -C pmtiles_cli
+          pmtiles_cli/pmtiles version
           sudo apt-get update -qq && sudo apt-get install -y -qq libcairo2
           pip install cairosvg pillow
 
@@ -83,15 +90,30 @@ jobs:
             --output=uz.pmtiles \
             --force
 
+      - name: Fayl nomi
+        # Har yig'ish plitkalarni yangi nom bilan joylaydi (uz-YYYYMMDD-HHMM.pmtiles) va style.json
+        # shu nomni ko'rsatadi. MapLibre faylni bo'laklab keshlaydi: nom bir xil qolsa, telefonda eski
+        # va yangi fayl bo'laklari aralashib, xarita bo'sh chiqadi.
+        run: |
+          echo "TILES_NAME=uz-$(date -u +%Y%m%d-%H%M).pmtiles" >> "$GITHUB_ENV"
+
+      - name: Shaharlar (internetsiz xarita)
+        # offline_cities.json dagi har shahar uchun kichik bo'lak va ro'yxat (offline.json)
+        run: python build_offline.py uz.pmtiles offline_cities.json offline pmtiles_cli/pmtiles "$BASE_URL" "$TILES_NAME"
+
       - name: Ikonkalar (Maki → sprite)
         run: python build_sprites.py package/icons sprite
 
       - name: Uslub
         # style.json — tungi (eski ilovalar shu nomni oladi), style-light.json — kunduzgi
         run: |
-          sed -e "s#__BASE__#${BASE_URL}#g" -e "s#__GLYPHS__#${GLYPHS_URL}#g" style/tulpor-dark.json > style.json
-          sed -e "s#__BASE__#${BASE_URL}#g" -e "s#__GLYPHS__#${GLYPHS_URL}#g" style/tulpor-light.json > style-light.json
+          for pair in "tulpor-dark.json style.json" "tulpor-light.json style-light.json"; do
+            set -- $pair
+            sed -e "s#__TILES__#${BASE_URL}/${TILES_NAME}#g" -e "s#__BASE__#${BASE_URL}#g" \
+              -e "s#__GLYPHS__#${GLYPHS_URL}#g" "style/$1" > "$2"
+          done
           python -c "import json; [json.load(open(f)) for f in ('style.json', 'style-light.json')]"
+          grep -q "${TILES_NAME}" style.json && grep -q "${TILES_NAME}" style-light.json
 
       - name: Tekshiruv
         # Manba buzuq kelsa yarim xaritani telefonlarga tarqatmaslik uchun
@@ -103,9 +125,17 @@ jobs:
       - name: Releases'ga joylash
         env:
           GH_TOKEN: ${{ github.token }}
-        # Avval plitkalar va ikonkalar, oxirida uslub — ilova style.json orqali qolganlarini oladi
+        # Avval plitkalar, ikonkalar va shaharlar, oxirida uslub — ilova style.json orqali qolganlarini
+        # oladi. uz.pmtiles (eski nom) ham yangilanadi: yo'lovchi ilovasi uning ETag'ini tekshiradi.
+        # Sanali fayllardan oxirgi 3 tasi qoladi — keshida eski style.json qolgan telefonlar uchun.
         run: |
           gh release view tiles >/dev/null 2>&1 || gh release create tiles --title "O'zbekiston xaritasi (plitkalar)" \
             --notes "Haydovchi ilovasi xaritasi: vektor plitkalar (PMTiles), POI ikonkalari va uslub. Har hafta yangilanadi. Ma'lumot: © OpenStreetMap contributors (ODbL). Ikonkalar: Maki (CC0). Shriftlar: Noto Sans (OFL)."
-          gh release upload tiles uz.pmtiles sprite.png sprite.json sprite@2x.png sprite@2x.json --clobber
+          ln uz.pmtiles "$TILES_NAME"
+          gh release upload tiles "$TILES_NAME" uz.pmtiles sprite.png sprite.json sprite@2x.png sprite@2x.json --clobber
+          gh release upload tiles offline/*.pmtiles --clobber
+          gh release upload tiles offline/offline.json --clobber
           gh release upload tiles style.json style-light.json --clobber
+          gh release view tiles --json assets --jq '.assets[].name' \
+            | grep -E '^uz-[0-9]{8}-[0-9]{4}\.pmtiles$' | sort -r | tail -n +4 \
+            | while read -r old; do gh release delete-asset tiles "$old" -y; done

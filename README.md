@@ -20,14 +20,25 @@ skripti turadi — ilova kodi va kalitlar bu repozitoriyga qo'yilmaydi.
 `.github/workflows/tiles.yml` ilovadagi xaritani (Google o'rniga, MapLibre) yasaydi va Releases'ning
 `tiles` tegiga joylaydi:
 
-- `uz.pmtiles` — O'zbekiston vektor plitkalari (Planetiler, OpenMapTiles sxemasi): yo'llar, binolar,
-  suv, parklar, ko'cha nomlari, uy raqamlari va POI'lar (kafe, bank, apteka...). Ilova faylni
-  HTTP Range bilan qismlab o'qiydi — butunlay yuklanmaydi.
+- `uz-YYYYMMDD-HHMM.pmtiles` — O'zbekiston vektor plitkalari (Planetiler, OpenMapTiles sxemasi):
+  yo'llar, binolar, suv, parklar, ko'cha nomlari, uy raqamlari va POI'lar (kafe, bank, apteka...).
+  Ilova faylni HTTP Range bilan qismlab o'qiydi — butunlay yuklanmaydi. Har yig'ish yangi nom oladi
+  va `style.json` shu nomni ko'rsatadi: nom bir xil qolsa, MapLibre keshida eski va yangi fayl
+  bo'laklari aralashib, xarita bo'sh chiqadi. Oxirgi 3 ta sanali fayl saqlanadi (keshida eski
+  `style.json` qolgan telefonlar uchun).
+- `uz.pmtiles` — o'sha plitkalar eski nom bilan (yo'lovchi ilovasi uning ETag'ini tekshiradi).
+- `<shahar>.pmtiles` va `offline.json` — internetsiz xarita uchun shahar bo'laklari
+  (`build_offline.py`, ro'yxat `offline_cities.json` da). Ilova shahar faylini butunlay yuklab
+  oladi; `offline.json` da har shaharning manzili, hajmi, `sha256` va yig'ish versiyasi bor.
+  Shahar qo'shish uchun `offline_cities.json` ga `id`, `name` va `bbox` (minLon, minLat, maxLon,
+  maxLat) yozing.
 - `sprite.png/.json`, `sprite@2x.png/.json` — POI ikonkalari (`build_sprites.py`, Maki — CC0)
 - `style.json` — tungi uslub (`style/tulpor-dark.json` dan, manzillar qo'yilgan)
 - `style-light.json` — kunduzgi uslub (`style/tulpor-light.json` dan). Qatlamlar tungi bilan bir xil,
   faqat ranglar yorug'; oq ko'chalar fonda ajralib turishi uchun `*-casing` chegara chiziqlari qo'shilgan.
-  Bir uslubga qatlam qo'shsangiz yoki filtrni o'zgartirsangiz, ikkinchisiga ham kiriting
+  Bir uslubga qatlam qo'shsangiz yoki filtrni o'zgartirsangiz, ikkinchisiga ham kiriting.
+  Uy raqamlari 15-zoomdan, POI'lar 13.5 dan (15 dan pastda faqat muhimlari — `rank` ≤ 20, 15 dan
+  boshlab hammasi). Uslubda `__BASE__`, `__TILES__` va `__GLYPHS__` workflow'da almashtiriladi
 
 Yozuvlar uchun shriftlar (Noto Sans, OFL) `glyphs` branchida turadi — workflow birinchi ishga
 tushganda uni o'zi yaratadi.

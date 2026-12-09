@@ -2,12 +2,12 @@
   "version": 8,
   "name": "Tulpor dark",
   "metadata": {
-    "about": "Tulpor Taxi haydovchi ilovasi xaritasi. Ma'lumot: (c) OpenStreetMap contributors (ODbL). Plitkalar: Planetiler, OpenMapTiles sxemasi. Ikonkalar: Maki (CC0). __BASE__ va __GLYPHS__ workflow'da almashtiriladi."
+    "about": "Tulpor Taxi haydovchi ilovasi xaritasi. Ma'lumot: (c) OpenStreetMap contributors (ODbL). Plitkalar: Planetiler, OpenMapTiles sxemasi. Ikonkalar: Maki (CC0). __BASE__, __TILES__ va __GLYPHS__ workflow'da almashtiriladi."
   },
   "sources": {
     "openmaptiles": {
       "type": "vector",
-      "url": "pmtiles://__BASE__/uz.pmtiles",
+      "url": "pmtiles://__TILES__",
       "attribution": "© OpenStreetMap contributors"
     }
   },
@@ -65,15 +65,15 @@
       "paint": { "text-color": "#9aa3b2", "text-halo-color": "#0c0e13", "text-halo-width": 1.2 } },
 
     { "id": "housenumber", "type": "symbol", "source": "openmaptiles", "source-layer": "housenumber",
-      "minzoom": 16,
+      "minzoom": 15,
       "layout": { "text-field": ["get", "housenumber"], "text-font": ["Noto Sans Regular"], "text-size": 10 },
       "paint": { "text-color": "#6b7385", "text-halo-color": "#0c0e13", "text-halo-width": 1 } },
 
     { "id": "poi", "type": "symbol", "source": "openmaptiles", "source-layer": "poi",
-      "minzoom": 14,
+      "minzoom": 13.5,
       "filter": ["all",
         ["has", "name"],
-        ["<=", ["get", "rank"], ["step", ["zoom"], 8, 15, 20, 16, 1000]]],
+        ["<=", ["get", "rank"], ["step", ["zoom"], 20, 15, 1000]]],
       "layout": {
         "icon-image": ["coalesce", ["image", ["get", "class"]], ["image", "dot"]],
         "icon-size": ["interpolate", ["linear"], ["zoom"], 14, 0.75, 17, 0.9],
