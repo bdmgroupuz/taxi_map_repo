@@ -13,3 +13,10 @@ style.json
 fonts.zip
 fonts_all/
 glyphs/
+
+# Shahar bo'laklari (build_offline.py)
+pmtiles.tgz
+pmtiles_cli/
+offline/
+uz-*.pmtiles
+style-light.json
