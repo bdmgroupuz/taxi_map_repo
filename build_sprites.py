@@ -10,7 +10,9 @@ yozadi), shuning uchun uslubda `"icon-image": ["get", "class"]` yetarli; ro'yxat
 `dot` ikonkasini oladi.
 
 Kirish:  Maki icons papkasi (npm @mapbox/maki paketidagi package/icons)
-Chiqish: <out>.png, <out>.json (1x) va <out>@2x.png, <out>@2x.json
+Chiqish: <out>.png, <out>.json (1x) va <out>@2x.png, <out>@2x.json — kunduzgi uslub uchun (oq nishon);
+         <out>-dark.* — tungi uslub uchun (to'q nishon, belgi rangi yorqinroq: oq doiralar qorong'i
+         xaritada ko'zni qamashtiradi).
 
 Ishlatish:  python build_sprites.py package/icons sprite
 """
@@ -91,15 +93,26 @@ ICONS = {
 BADGE = 22      # nishon diametri, 1x piksel
 GLYPH = 17      # belgi o'lchami nishon ichida
 SHADOW = "#33000000"
+DARK_BADGE = (38, 45, 58, 255)   # tungi nishon foni (#262d3a)
+DARK_LIGHTEN = 0.3               # tungi uslubda belgi rangi oqqa shuncha yaqinlashadi
 
 
-def badge(svg_path: str, color: str, scale: int) -> Image.Image:
+def lighten(color: str, k: float) -> str:
+    r, g, b = (int(color[i:i + 2], 16) for i in (1, 3, 5))
+    return "#%02x%02x%02x" % tuple(round(c + (255 - c) * k) for c in (r, g, b))
+
+
+def badge(svg_path: str, color: str, scale: int, dark: bool = False) -> Image.Image:
     size = BADGE * scale
     pad = scale  # soya uchun
     img = Image.new("RGBA", (size + pad * 2, size + pad * 2), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     d.ellipse((pad, pad * 2, pad + size - 1, pad * 2 + size - 1), fill=(0, 0, 0, 60))  # yumshoq soya
-    d.ellipse((pad, pad, pad + size - 1, pad + size - 1), fill=(255, 255, 255, 255), outline=(0, 0, 0, 40), width=max(1, scale // 2))
+    if dark:
+        d.ellipse((pad, pad, pad + size - 1, pad + size - 1), fill=DARK_BADGE, outline=(255, 255, 255, 36), width=max(1, scale // 2))
+        color = lighten(color, DARK_LIGHTEN)
+    else:
+        d.ellipse((pad, pad, pad + size - 1, pad + size - 1), fill=(255, 255, 255, 255), outline=(0, 0, 0, 40), width=max(1, scale // 2))
     svg = open(svg_path, encoding="utf-8").read()
     # Maki belgilari qora chiziladi — fill rangini guruh rangiga almashtiramiz
     svg = svg.replace("<svg ", f'<svg fill="{color}" ', 1)
@@ -111,13 +124,13 @@ def badge(svg_path: str, color: str, scale: int) -> Image.Image:
     return img
 
 
-def build(icons_dir: str, out: str, scale: int) -> None:
+def build(icons_dir: str, out: str, scale: int, dark: bool = False) -> None:
     images = {}
     for name, (maki, color) in ICONS.items():
         path = os.path.join(icons_dir, f"{maki}.svg")
         if not os.path.exists(path):
             raise SystemExit(f"Maki belgisi topilmadi: {maki}.svg ({name})")
-        images[name] = badge(path, color, scale)
+        images[name] = badge(path, color, scale, dark)
 
     cols = math.ceil(math.sqrt(len(images)))
     cell_w = max(i.width for i in images.values())
@@ -140,5 +153,6 @@ def build(icons_dir: str, out: str, scale: int) -> None:
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
-    build(sys.argv[1], sys.argv[2], 1)
-    build(sys.argv[1], sys.argv[2], 2)
+    for dark, out in ((False, sys.argv[2]), (True, sys.argv[2] + "-dark")):
+        build(sys.argv[1], out, 1, dark)
+        build(sys.argv[1], out, 2, dark)
