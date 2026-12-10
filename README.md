@@ -32,7 +32,7 @@ skripti turadi — ilova kodi va kalitlar bu repozitoriyga qo'yilmaydi.
   oladi; `offline.json` da har shaharning manzili, hajmi, `sha256` va yig'ish versiyasi bor.
   Shahar qo'shish uchun `offline_cities.json` ga `id`, `name` va `bbox` (minLon, minLat, maxLon,
   maxLat) yozing.
-- `sprite.png/.json`, `sprite@2x.png/.json` — POI ikonkalari (`build_sprites.py`, Maki — CC0)
+- `sprite.png/.json`, `sprite@2x.png/.json` — POI ikonkalari, kunduzgi uslub uchun oq nishon; `sprite-dark.*` — tungi uslub uchun to'q nishon (`build_sprites.py`, Maki — CC0)
 - `style.json` — tungi uslub (`style/tulpor-dark.json` dan, manzillar qo'yilgan)
 - `style-light.json` — kunduzgi uslub (`style/tulpor-light.json` dan). Qatlamlar tungi bilan bir xil,
   faqat ranglar yorug'; oq ko'chalar fonda ajralib turishi uchun `*-casing` chegara chiziqlari qo'shilgan.
