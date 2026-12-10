@@ -36,6 +36,8 @@ skripti turadi — ilova kodi va kalitlar bu repozitoriyga qo'yilmaydi.
 - `style.json` — tungi uslub (`style/tulpor-dark.json` dan, manzillar qo'yilgan)
 - `style-light.json` — kunduzgi uslub (`style/tulpor-light.json` dan). Qatlamlar tungi bilan bir xil,
   faqat ranglar yorug'; oq ko'chalar fonda ajralib turishi uchun `*-casing` chegara chiziqlari qo'shilgan.
+  Ranglar Yandex xaritasiga yaqin (kunduzi krem fon, bej binolar, oq ko'chalar, sariq magistral;
+  tunda kulrang-ko'k fon, xira-sariq magistral). Binolar tekis: `building-3d` balandligi 1 m, devor ko'rinmaydi.
   Bir uslubga qatlam qo'shsangiz yoki filtrni o'zgartirsangiz, ikkinchisiga ham kiriting.
   Uy raqamlari 15-zoomdan, POI'lar 13.5 dan (15 dan pastda faqat muhimlari — `rank` ≤ 20, 15 dan
   boshlab hammasi). Uslubda `__BASE__`, `__TILES__` va `__GLYPHS__` workflow'da almashtiriladi
