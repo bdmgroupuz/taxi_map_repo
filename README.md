@@ -15,6 +15,21 @@ Ilova ikkita faylni oladi:
 Repozitoriy ochiq bo'lishi shart: telefonlar faylni parolsiz yuklab oladi. Bu yerda faqat xarita
 skripti turadi — ilova kodi va kalitlar bu repozitoriyga qo'yilmaydi.
 
+## Joylar ro'yxati (yo'lovchi ilovasi qidiruvi)
+
+`build_places.py` shu workflow'da OpenStreetMap'dan joylar ro'yxatini yasaydi — yo'lovchi ilovasi
+manzilni telefonning o'zida, internetsiz qidiradi (Photon serveri o'rniga):
+
+- `releases/download/map/uz_places.json` — versiya, `sha256`, hajmi
+- `releases/download/map/uz_places.tsv.gz` — ro'yxat (~5 MB): nomli joylar, ko'chalar, uy manzillari,
+  shahar va mahallalar. Har joyning barcha nomlari bor: `name`, `name:uz/ru/kaa`, `old_name`
+  (eski nom), `alt_name` va boshqalar — odam eski nomni yozsa ham topiladi.
+
+OSM'da yo'q eski / xalq nomlari `extra_names.json` ga yoziladi (format `build_places.py` boshida).
+Yaxshisi — eski nomni OpenStreetMap'ning o'ziga `old_name` qilib kiritish.
+Fayl formatini o'zgartirsangiz, ilovadagi `PlaceIndex` (`lib/core/geo/place_index.dart`) ham
+o'zgarishi va `VERSION` oshishi kerak.
+
 ## Xarita plitkalari (MapLibre)
 
 `.github/workflows/tiles.yml` ilovadagi xaritani (Google o'rniga, MapLibre) yasaydi va Releases'ning
