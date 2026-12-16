@@ -28,6 +28,9 @@ jobs:
       - name: Grafni yasash
         run: python build_road_graph.py uzbekistan.osm.pbf uz_roads
 
+      - name: Joylar ro'yxatini yasash (yo'lovchi ilovasi qidiruvi)
+        run: python build_places.py uzbekistan.osm.pbf uz_places extra_names.json
+
       - name: Tekshiruv
         # Manba buzuq/bo'sh kelsa yarim xaritani telefonlarga tarqatmaslik uchun
         run: |
@@ -35,7 +38,12 @@ jobs:
           import json, sys
           meta = json.load(open("uz_roads.json"))
           print(meta)
-          sys.exit(0 if meta["nodes"] > 500_000 and meta["edges"] > 1_000_000 else "Xarita juda kichik — joylanmadi")
+          if not (meta["nodes"] > 500_000 and meta["edges"] > 1_000_000):
+              sys.exit("Xarita juda kichik — joylanmadi")
+          places = json.load(open("uz_places.json"))
+          print(places)
+          if places["count"] < 200_000:
+              sys.exit("Joylar ro'yxati juda kichik — joylanmadi")
           PY
 
       - name: Releases'ga joylash
@@ -47,3 +55,5 @@ jobs:
             --notes "Yo'llar grafi — haydovchi ilovasi yo'l bo'yicha masofani telefonning o'zida hisoblashi uchun. Har hafta yangilanadi. Ma'lumot manbai: © OpenStreetMap contributors (ODbL)."
           gh release upload map uz_roads.bin.gz --clobber
           gh release upload map uz_roads.json --clobber
+          gh release upload map uz_places.tsv.gz --clobber
+          gh release upload map uz_places.json --clobber
