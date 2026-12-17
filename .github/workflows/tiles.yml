@@ -14,6 +14,8 @@ permissions:
 env:
   PLANETILER_VERSION: "0.9.0"
   MAKI_VERSION: "8.2.0"
+  # POI belgilari: Gravity UI (YANDEX LLC, MIT — LICENSE-gravity-ui.txt), yo'qlari Maki'dan
+  GRAVITY_ICONS_VERSION: "2.24.1"
   # Shahar bo'laklari (internetsiz xarita) uchun: pmtiles extract
   PMTILES_VERSION: "1.31.2"
   BASE_URL: https://github.com/${{ github.repository }}/releases/download/tiles
@@ -42,7 +44,10 @@ jobs:
           curl -fL --retry 5 -o planetiler.jar \
             https://github.com/onthegomap/planetiler/releases/download/v${PLANETILER_VERSION}/planetiler.jar
           curl -fL --retry 5 -o maki.tgz https://registry.npmjs.org/@mapbox/maki/-/maki-${MAKI_VERSION}.tgz
-          tar -xzf maki.tgz
+          mkdir -p maki && tar -xzf maki.tgz -C maki
+          curl -fL --retry 5 -o gravity.tgz \
+            https://registry.npmjs.org/@gravity-ui/icons/-/icons-${GRAVITY_ICONS_VERSION}.tgz
+          mkdir -p gravity && tar -xzf gravity.tgz -C gravity
           mkdir -p pmtiles_cli
           curl -fL --retry 5 -o pmtiles.tgz \
             https://github.com/protomaps/go-pmtiles/releases/download/v${PMTILES_VERSION}/go-pmtiles_${PMTILES_VERSION}_Linux_x86_64.tar.gz
@@ -101,8 +106,8 @@ jobs:
         # offline_cities.json dagi har shahar uchun kichik bo'lak va ro'yxat (offline.json)
         run: python build_offline.py uz.pmtiles offline_cities.json offline pmtiles_cli/pmtiles "$BASE_URL" "$TILES_NAME"
 
-      - name: Ikonkalar (Maki → sprite)
-        run: python build_sprites.py package/icons sprite
+      - name: Ikonkalar (Gravity UI + Maki → sprite)
+        run: python build_sprites.py maki/package/icons gravity/package/svgs sprite
 
       - name: Uslub
         # style.json — tungi (eski ilovalar shu nomni oladi), style-light.json — kunduzgi
@@ -130,10 +135,10 @@ jobs:
         # Sanali fayllardan oxirgi 3 tasi qoladi — keshida eski style.json qolgan telefonlar uchun.
         run: |
           gh release view tiles >/dev/null 2>&1 || gh release create tiles --title "O'zbekiston xaritasi (plitkalar)" \
-            --notes "Haydovchi ilovasi xaritasi: vektor plitkalar (PMTiles), POI ikonkalari va uslub. Har hafta yangilanadi. Ma'lumot: © OpenStreetMap contributors (ODbL). Ikonkalar: Maki (CC0). Shriftlar: Noto Sans (OFL)."
+            --notes "Haydovchi ilovasi xaritasi: vektor plitkalar (PMTiles), POI ikonkalari va uslub. Har hafta yangilanadi. Ma'lumot: © OpenStreetMap contributors (ODbL). Ikonkalar: Gravity UI (YANDEX LLC, MIT — LICENSE-gravity-ui.txt) va Maki (CC0). Shriftlar: Noto Sans (OFL)."
           ln uz.pmtiles "$TILES_NAME"
           gh release upload tiles "$TILES_NAME" uz.pmtiles sprite.png sprite.json sprite@2x.png sprite@2x.json \
-            sprite-dark.png sprite-dark.json sprite-dark@2x.png sprite-dark@2x.json --clobber
+            sprite-dark.png sprite-dark.json sprite-dark@2x.png sprite-dark@2x.json LICENSE-gravity-ui.txt --clobber
           gh release upload tiles offline/*.pmtiles --clobber
           gh release upload tiles offline/offline.json --clobber
           gh release upload tiles style.json style-light.json --clobber

@@ -47,7 +47,11 @@ o'zgarishi va `VERSION` oshishi kerak.
   oladi; `offline.json` da har shaharning manzili, hajmi, `sha256` va yig'ish versiyasi bor.
   Shahar qo'shish uchun `offline_cities.json` ga `id`, `name` va `bbox` (minLon, minLat, maxLon,
   maxLat) yozing.
-- `sprite.png/.json`, `sprite@2x.png/.json` — POI ikonkalari, kunduzgi uslub uchun oq nishon; `sprite-dark.*` — tungi uslub uchun to'q nishon (`build_sprites.py`, Maki — CC0)
+- `sprite.png/.json`, `sprite@2x.png/.json` — POI ikonkalari: oq belgi joy turi rangidagi doirada
+  (Yandex uslubiga yaqin); `sprite-dark.*` — tungi uslub uchun, doira biroz to'qroq
+  (`build_sprites.py`). Belgilar: Gravity UI (YANDEX LLC, MIT — `LICENSE-gravity-ui.txt`) va
+  Gravity UI'da yo'qlari Maki'dan (Mapbox, CC0). Doira ranglari yo'lovchi ilovasining
+  `tool/map_style/build_style.py` dagi POI nomi ranglari bilan bir xil.
 - `style.json` — tungi uslub (`style/tulpor-dark.json` dan, manzillar qo'yilgan)
 - `style-light.json` — kunduzgi uslub (`style/tulpor-light.json` dan). Qatlamlar tungi bilan bir xil,
   faqat ranglar yorug'; oq ko'chalar fonda ajralib turishi uchun `*-casing` chegara chiziqlari qo'shilgan.
@@ -67,9 +71,11 @@ Ilova uslubni shu manzillardan oladi:
 Ikonkalarni kompyuterda ko'rish:
 
 ```bash
-pip install cairosvg pillow
-curl -L -o maki.tgz https://registry.npmjs.org/@mapbox/maki/-/maki-8.2.0.tgz && tar -xzf maki.tgz
-python build_sprites.py package/icons sprite
+pip install cairosvg pillow   # macOS: brew install cairo
+mkdir -p maki gravity
+curl -L https://registry.npmjs.org/@mapbox/maki/-/maki-8.2.0.tgz | tar -xz -C maki
+curl -L https://registry.npmjs.org/@gravity-ui/icons/-/icons-2.24.1.tgz | tar -xz -C gravity
+python build_sprites.py maki/package/icons gravity/package/svgs sprite
 ```
 
 Xaritada markerlar yetishmasa — ularni OpenStreetMap'ning o'ziga qo'shing (openstreetmap.org);

@@ -6,7 +6,10 @@ planetiler.jar
 data/
 uz.pmtiles
 maki.tgz
+gravity.tgz
 package/
+maki/
+gravity/
 sprite*.png
 sprite*.json
 style.json
