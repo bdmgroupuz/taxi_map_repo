@@ -4,13 +4,22 @@ Haydovchi ilovasi yo'l bo'yicha masofani telefonning o'zida, internetsiz hisobla
 O'zbekiston yo'llarining tayyor grafi kerak — bu repozitoriy uni yasaydi va tarqatadi.
 
 - `build_road_graph.py` — OpenStreetMap (.osm.pbf) dan graf faylini yasaydi
+- `road_graph_format.py` — fayl formati (yozish/o'qish), `test_road_graph_format.py` — uning testi
 - `.github/workflows/build.yml` — har yakshanba o'zi ishga tushib, natijani shu repozitoriyning
   Releases'iga (`map` tegi) joylaydi
 
 Ilova ikkita faylni oladi:
 
-- `releases/download/map/uz_roads.json` — versiya (bir necha bayt, haftada bir tekshiriladi)
-- `releases/download/map/uz_roads.bin.gz` — xarita (~22 MB, faqat o'zgargan bo'lsa yuklanadi)
+- `releases/download/map/uz_roads_v3.json` — versiya (bir necha bayt, haftada bir tekshiriladi)
+- `releases/download/map/uz_roads_v3.bin.gz` — xarita ko'cha nomlari bilan (formati 3; faqat
+  o'zgargan bo'lsa yuklanadi). Navigatsiya ekrani joriy ko'cha nomini shundan oladi.
+
+`uz_roads.json` / `uz_roads.bin.gz` — o'sha xarita nomlarsiz (formati 2). Faqat v2 ni tushunadigan,
+hozir o'rnatilgan eski ilovalar uchun avvalgi nom bilan chiqarilaveradi — o'chirmang. Yangi ilova
+v3 topilmasa (404) shunga qaytadi. Ikkala fayl bir yig'ishdan, `created_at_ms` bir xil.
+
+Ko'cha nomi har yo'l bo'lagiga OSM yo'lining `name`, `name:uz`, `name:ru`, `name:kaa` teglaridan
+yoziladi (ilova tilga qarab tanlaydi). Bir xil nomlar to'plami faylda bir marta saqlanadi.
 
 Repozitoriy ochiq bo'lishi shart: telefonlar faylni parolsiz yuklab oladi. Bu yerda faqat xarita
 skripti turadi — ilova kodi va kalitlar bu repozitoriyga qo'yilmaydi.
@@ -90,13 +99,16 @@ Kompyuterda:
 ```bash
 pip install osmium
 curl -L -o uzbekistan.osm.pbf https://download.geofabrik.de/asia/uzbekistan-latest.osm.pbf
-python build_road_graph.py uzbekistan.osm.pbf uz_roads
+python build_road_graph.py uzbekistan.osm.pbf uz_roads   # uz_roads.* va uz_roads_v3.*
+python test_road_graph_format.py                          # format testi (osmium bo'lsa yig'ish ham)
 ```
 
 ## Format o'zgarsa
 
-Fayl formati `build_road_graph.py` va ilovadagi `service/routing/RoadGraphIO.kt` da bir xil
-bo'lishi shart (`VERSION` / `FORMAT_VERSION`). Formatni o'zgartirsangiz versiyani oshiring —
-eski ilovalar yangi faylni rad etib, eski xaritasida ishlayveradi.
+Fayl formati `road_graph_format.py` va ilovadagi `service/routing/RoadGraphIO.kt` da bayt-bayt bir
+xil bo'lishi shart: ikkala tomonda bir xil `GOLDEN_V3_HEX` testi bor (`test_road_graph_format.py`
+va ilovadagi `RoadGraphTest.kt`). Formatni o'zgartirsangiz versiyani oshiring va yangi formatni
+**yangi fayl nomi** bilan chiqaring (v3 ni `uz_roads_v3.*` qilib chiqargandek) — eski ilovalar o'z
+faylini olishda davom etadi; eskisini o'rnatilgan ilovalar yangilanib bo'lgunicha o'chirmang.
 
 Ma'lumot manbai: © OpenStreetMap contributors, ODbL litsenziyasi. Ikonkalar: Maki (CC0). Shriftlar: Noto Sans (OFL).

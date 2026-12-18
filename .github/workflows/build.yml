@@ -22,6 +22,10 @@ jobs:
       - name: Kutubxona
         run: pip install osmium
 
+      - name: Graf formati testi
+        # Fayl formati ilovadagi RoadGraphIO.kt bilan bayt-bayt mos (GOLDEN_V3_HEX) va round-trip
+        run: python test_road_graph_format.py -v
+
       - name: OpenStreetMap — O'zbekiston
         run: curl -fL --retry 5 --retry-delay 30 -o uzbekistan.osm.pbf https://download.geofabrik.de/asia/uzbekistan-latest.osm.pbf
 
@@ -38,8 +42,13 @@ jobs:
           import json, sys
           meta = json.load(open("uz_roads.json"))
           print(meta)
-          if not (meta["nodes"] > 500_000 and meta["edges"] > 1_000_000):
+          if not (meta["version"] == 2 and meta["nodes"] > 500_000 and meta["edges"] > 1_000_000):
               sys.exit("Xarita juda kichik — joylanmadi")
+          meta3 = json.load(open("uz_roads_v3.json"))
+          print(meta3)
+          if not (meta3["version"] == 3 and meta3["created_at_ms"] == meta["created_at_ms"]
+                  and meta3["nodes"] == meta["nodes"] and meta3["names"] > 10_000):
+              sys.exit("Nomli xarita (v3) noto'g'ri — joylanmadi")
           places = json.load(open("uz_places.json"))
           print(places)
           if places["count"] < 200_000:
@@ -49,11 +58,14 @@ jobs:
       - name: Releases'ga joylash
         env:
           GH_TOKEN: ${{ github.token }}
-        # Avval xarita, keyin json: ilova json'dagi nazorat yig'indisi bilan faylni solishtiradi
+        # Avval xarita, keyin json: ilova json'dagi nazorat yig'indisi bilan faylni solishtiradi.
+        # uz_roads.* (v2, nomsiz) — eski ilovalar uchun, uz_roads_v3.* — ko'cha nomlari bilan
         run: |
           gh release view map >/dev/null 2>&1 || gh release create map --title "O'zbekiston yo'llar xaritasi" \
             --notes "Yo'llar grafi — haydovchi ilovasi yo'l bo'yicha masofani telefonning o'zida hisoblashi uchun. Har hafta yangilanadi. Ma'lumot manbai: © OpenStreetMap contributors (ODbL)."
           gh release upload map uz_roads.bin.gz --clobber
           gh release upload map uz_roads.json --clobber
+          gh release upload map uz_roads_v3.bin.gz --clobber
+          gh release upload map uz_roads_v3.json --clobber
           gh release upload map uz_places.tsv.gz --clobber
           gh release upload map uz_places.json --clobber

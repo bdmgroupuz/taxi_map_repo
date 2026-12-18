@@ -1,5 +1,6 @@
 uzbekistan*.osm.pbf
 uz_roads.*
+uz_roads_v3.*
 __pycache__/
 # Xarita plitkalari (tiles.yml) — vaqtinchalik fayllar
 planetiler.jar
